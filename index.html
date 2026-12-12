@@ -156,6 +156,9 @@
           <button id="btn-slow" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
             Ngadalë 0.5x: OFF
           </button>
+          <button id="btn-test-audio" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
+            ▶ Provo Zërin
+          </button>
           <button id="btn-audio" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
             🔊 Audio &quot;TAK&quot;: ON
           </button>
@@ -672,26 +675,40 @@
       }
 
       function scheduleHollowThump(ctx, startTime, gainScale, startHz, endHz) {
-        // 1. Hollow rubber/subframe cavity resonance through 280 Hz low-pass
-        const osc = ctx.createOscillator();
-        const oscFilter = ctx.createBiquadFilter();
-        const oscGain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(startHz, startTime);
-        osc.frequency.exponentialRampToValueAtTime(endHz, startTime + 0.095);
-        oscFilter.type = 'lowpass';
-        oscFilter.frequency.setValueAtTime(280, startTime);
-        oscFilter.Q.setValueAtTime(1.2, startTime);
-        oscGain.gain.setValueAtTime(0.001, startTime);
-        oscGain.gain.linearRampToValueAtTime(0.78 * gainScale, startTime + 0.008);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.135);
-        osc.connect(oscFilter);
-        oscFilter.connect(oscGain);
-        oscGain.connect(ctx.destination);
-        osc.start(startTime);
-        osc.stop(startTime + 0.14);
+        // 1. Warm hollow mid-bass triangle body filtered at 560 Hz (clearly audible on phone/laptop speakers)
+        const triOsc = ctx.createOscillator();
+        const triFilter = ctx.createBiquadFilter();
+        const triGain = ctx.createGain();
+        triOsc.type = 'triangle';
+        triOsc.frequency.setValueAtTime(startHz, startTime);
+        triOsc.frequency.exponentialRampToValueAtTime(endHz, startTime + 0.10);
+        triFilter.type = 'lowpass';
+        triFilter.frequency.setValueAtTime(560, startTime);
+        triFilter.Q.setValueAtTime(1.8, startTime);
+        triGain.gain.setValueAtTime(0.001, startTime);
+        triGain.gain.linearRampToValueAtTime(0.92 * gainScale, startTime + 0.006);
+        triGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.145);
+        triOsc.connect(triFilter);
+        triFilter.connect(triGain);
+        triGain.connect(ctx.destination);
+        triOsc.start(startTime);
+        triOsc.stop(startTime + 0.15);
 
-        // 2. Soft muffled rubber cabin thud (zero sharp metallic click)
+        // 2. Deep sub-body resonance
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(135, startTime);
+        subOsc.frequency.exponentialRampToValueAtTime(56, startTime + 0.10);
+        subGain.gain.setValueAtTime(0.001, startTime);
+        subGain.gain.linearRampToValueAtTime(0.75 * gainScale, startTime + 0.007);
+        subGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.14);
+        subOsc.connect(subGain);
+        subGain.connect(ctx.destination);
+        subOsc.start(startTime);
+        subOsc.stop(startTime + 0.145);
+
+        // 3. Muffled rubber cavity thud (bandpass 410 Hz, zero metallic treble)
         const noiseLen = Math.max(1, Math.floor(ctx.sampleRate * 0.075));
         if (!state.kllupNoiseBuffer || state.kllupNoiseBuffer.sampleRate !== ctx.sampleRate) {
           const buf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
@@ -704,13 +721,13 @@
         const nSrc = ctx.createBufferSource();
         nSrc.buffer = state.kllupNoiseBuffer;
         const nFilter = ctx.createBiquadFilter();
-        nFilter.type = 'lowpass';
-        nFilter.frequency.setValueAtTime(240, startTime);
-        nFilter.Q.setValueAtTime(1.6, startTime);
+        nFilter.type = 'bandpass';
+        nFilter.frequency.setValueAtTime(410, startTime);
+        nFilter.Q.setValueAtTime(1.5, startTime);
         const nGain = ctx.createGain();
         nGain.gain.setValueAtTime(0.001, startTime);
-        nGain.gain.linearRampToValueAtTime(0.34 * gainScale, startTime + 0.006);
-        nGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.070);
+        nGain.gain.linearRampToValueAtTime(0.68 * gainScale, startTime + 0.005);
+        nGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.072);
         nSrc.connect(nFilter);
         nFilter.connect(nGain);
         nGain.connect(ctx.destination);
@@ -729,14 +746,19 @@
           const ctx = state.audioCtx;
           const now = ctx.currentTime;
           const v = Math.max(0.05, Math.min(1.2, volume));
-          scheduleHollowThump(ctx, now, 1.0 * v, 128, 42);
-          scheduleHollowThump(ctx, now + 0.145, 0.78 * v, 112, 38);
+          scheduleHollowThump(ctx, now, 1.0 * v, 225, 92);
+          scheduleHollowThump(ctx, now + 0.155, 0.85 * v, 198, 80);
         } catch (err) {
           // Ignore audio graph errors cleanly
         }
       }
 
       function triggerLoopTakAudio(prefix, loopIdx, volume = 1.0, mode = 'tak') {
+        if (!state.audioEnabled) return;
+        if (!state.audioCtx || state.audioCtx.state !== 'running') {
+          ensureAudioUnlocked();
+          return;
+        }
         const key = `${prefix}:${state.scenario}:${loopIdx}`;
         if (state.lastAudioLoopKey === key) return;
         state.lastAudioLoopKey = key;
@@ -1239,7 +1261,7 @@
           : 0;
 
         if (fault && state.playing && cycle >= 0.28 && cycle < 0.40) {
-          triggerLoopTakAudio('pot', loopIdx, isLeft ? 0.42 : 1.0, 'kllup');
+          triggerLoopTakAudio('pot', loopIdx, isLeft ? 0.62 : 1.0, 'kllup');
         }
 
         let swayActive = false;
@@ -2044,6 +2066,15 @@
         renderControls();
       });
 
+      $('btn-test-audio').addEventListener('click', () => {
+        state.audioEnabled = true;
+        renderControls();
+        ensureAudioUnlocked(() => {
+          if (state.scenario.startsWith('pothole')) playKllupKllupSound(1.0);
+          else playTakSound(1.0, false);
+        });
+      });
+
       $('btn-audio').addEventListener('click', () => {
         state.audioEnabled = !state.audioEnabled;
         if (state.audioEnabled) {
@@ -2092,7 +2123,7 @@
       });
 
       function unlockAudioOnGesture(e) {
-        if (e && e.target && e.target.closest && e.target.closest('#btn-audio')) return;
+        if (e && e.target && e.target.closest && e.target.closest('#btn-audio, #btn-test-audio')) return;
         if (state.audioEnabled && !state.audioUnlocked) {
           ensureAudioUnlocked();
         }
