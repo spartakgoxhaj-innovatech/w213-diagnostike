@@ -509,7 +509,7 @@
           title: 'Pika 3 (E Kuqe): Gominat e Traversës së Pasme (Topflager / Subframe)',
           prob: 'Prioriteti #1–#2 (Lidh të Dyja Anët!)',
           probTone: 'badge-err',
-          why: 'Meqë traversa lidh të dyja rrotat e pasme bashkë, një gominë e çarë djathtas e bën të gjithë urën të lëvizë si në gropë djathtas (fortë) ashtu edhe në gropë majtas (më lehtë), plus "TAK!" në nisje.',
+          why: 'Meqë traversa lidh të dyja rrotat e pasme bashkë, një hidro-gominë e çarë e bën të gjithë urën të lëvizë si në gropë djathtas (fortë) ashtu edhe majtas (më lehtë), duke prodhuar zhurmën e mbyllur të dyfishtë "KLLUP-KLLUP" në gropa (shumë tipike për gominat e traversës/stabilizatorit) dhe goditjen e thatë "TAK!" në nisje.',
           test: 'Testi me 2 persona (rrotat në peshë normale mbi kanal/4 kolona): frena shtypur fort + ndërrim D ↔ R me pak gaz, ndërsa tekniku shikon nga poshtë cila gominë e traversës kërcen.',
           visual: 'Çarje të thella në gominat e mëdha të traversës (sidomos djathtas) ose gjurmë goditjeje në alumin.'
         },
@@ -536,11 +536,11 @@
         },
         pothole_right: {
           yawText: '↔ Lëkundje e Fortë (Gropë Djathtas)',
-          explain: '<strong>Gropë DJATHTAS (~60 km/h):</strong> Pjesa e përparme qëndron drejt mbi <strong>Qendrën e Korsisë</strong>, ndërsa kur rrota mbrapa-djathtas bie në gropë, loja te pika e kuqe e lëkund fort pasmen <strong>majtas ↔ djathtas</strong> bashkë me goditjen <strong>"TAK!"</strong>. Përdorni butonin <strong>Kamera: 90° nga Lart</strong> për ta parë lëvizjen e pasmes edhe drejt nga sipër.'
+          explain: '<strong>Gropë DJATHTAS (~60 km/h):</strong> Pjesa e përparme qëndron drejt mbi <strong>Qendrën e Korsisë</strong>, ndërsa kur rrota mbrapa-djathtas bie në gropë, pasmja lëkundet fort <strong>majtas ↔ djathtas</strong> me zhurmë të mbyllur të dyfishtë <strong>"KLLUP-KLLUP"</strong> (tipike për gominat e traversës/krahëve kur rrota bie dhe ngrihet nga gropa — ndryshe nga "TAK!" e thatë në nisje). Përdorni <strong>Kamera: 90° nga Lart</strong> për pamjen drejt nga sipër.'
         },
         pothole_left: {
           yawText: '↔ Lëkundje më e Lehtë (Gropë Majtas)',
-          explain: '<strong>Gropë MAJTAS (~60 km/h):</strong> Edhe pse gropa është majtas, hundi mbetet drejt në <strong>Qendrën e Korsisë</strong> dhe <strong>traversa e pasme</strong> e përcjell goditjen te rrota e liruar djathtas — pasmja lëkundet <strong>majtas ↔ djathtas</strong> (~55% më lehtë) pa goditje të fortë "TAK".'
+          explain: '<strong>Gropë MAJTAS (~60 km/h):</strong> Edhe pse gropa është majtas, hundi mbetet drejt në <strong>Qendrën e Korsisë</strong> dhe <strong>traversa e pasme</strong> e përcjell lëvizjen — pasmja lëkundet <strong>majtas ↔ djathtas</strong> (~55% më lehtë) me zhurmë më të lehtë të mbytur <strong>"kllup-kllup"</strong>.'
         }
       };
 
@@ -565,6 +565,7 @@
         audioUnlocked: false,
         lastAudioLoopKey: '',
         takNoiseBuffer: null,
+        kllupNoiseBuffer: null,
         selectedPoint: 1,
         checked: new Set(['c0']),
         t: 0,
@@ -670,11 +671,80 @@
         }
       }
 
-      function triggerLoopTakAudio(prefix, loopIdx, volume = 1.0, muffled = false) {
+      function scheduleHollowThump(ctx, startTime, gainScale, startHz, endHz) {
+        // 1. Hollow rubber/subframe cavity resonance through 280 Hz low-pass
+        const osc = ctx.createOscillator();
+        const oscFilter = ctx.createBiquadFilter();
+        const oscGain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(startHz, startTime);
+        osc.frequency.exponentialRampToValueAtTime(endHz, startTime + 0.095);
+        oscFilter.type = 'lowpass';
+        oscFilter.frequency.setValueAtTime(280, startTime);
+        oscFilter.Q.setValueAtTime(1.2, startTime);
+        oscGain.gain.setValueAtTime(0.001, startTime);
+        oscGain.gain.linearRampToValueAtTime(0.78 * gainScale, startTime + 0.008);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.135);
+        osc.connect(oscFilter);
+        oscFilter.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.14);
+
+        // 2. Soft muffled rubber cabin thud (zero sharp metallic click)
+        const noiseLen = Math.max(1, Math.floor(ctx.sampleRate * 0.075));
+        if (!state.kllupNoiseBuffer || state.kllupNoiseBuffer.sampleRate !== ctx.sampleRate) {
+          const buf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < noiseLen; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.sin((i / noiseLen) * Math.PI);
+          }
+          state.kllupNoiseBuffer = buf;
+        }
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = state.kllupNoiseBuffer;
+        const nFilter = ctx.createBiquadFilter();
+        nFilter.type = 'lowpass';
+        nFilter.frequency.setValueAtTime(240, startTime);
+        nFilter.Q.setValueAtTime(1.6, startTime);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.001, startTime);
+        nGain.gain.linearRampToValueAtTime(0.34 * gainScale, startTime + 0.006);
+        nGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.070);
+        nSrc.connect(nFilter);
+        nFilter.connect(nGain);
+        nGain.connect(ctx.destination);
+        nSrc.start(startTime);
+        nSrc.stop(startTime + 0.075);
+      }
+
+      // Deep muffled double "KLLUP-KLLUP" thump for pothole drops (subframe/rubber bushing signature)
+      function playKllupKllupSound(volume = 1.0) {
+        if (!state.audioEnabled) return;
+        if (!state.audioCtx || state.audioCtx.state !== 'running') {
+          ensureAudioUnlocked();
+          return;
+        }
+        try {
+          const ctx = state.audioCtx;
+          const now = ctx.currentTime;
+          const v = Math.max(0.05, Math.min(1.2, volume));
+          scheduleHollowThump(ctx, now, 1.0 * v, 128, 42);
+          scheduleHollowThump(ctx, now + 0.145, 0.78 * v, 112, 38);
+        } catch (err) {
+          // Ignore audio graph errors cleanly
+        }
+      }
+
+      function triggerLoopTakAudio(prefix, loopIdx, volume = 1.0, mode = 'tak') {
         const key = `${prefix}:${state.scenario}:${loopIdx}`;
         if (state.lastAudioLoopKey === key) return;
         state.lastAudioLoopKey = key;
-        playTakSound(volume, muffled);
+        if (mode === 'kllup') {
+          playKllupKllupSound(volume);
+        } else {
+          playTakSound(volume, mode === 'muffled' || mode === true);
+        }
       }
 
       // Edge-connected BFS Chroma Key + Green Despill
@@ -1164,12 +1234,12 @@
         const dip = hitProg > 0 ? Math.sin(hitProg * (Math.PI / 2)) * 12 : 0;
         const rrDipPx = isLeft ? 0 : dip;
         const rlDipPx = isLeft ? dip : 0;
-        const takBurst = fault && !isLeft && cycle >= 0.25 && cycle <= 0.43
-          ? Math.max(0, 1 - Math.abs(cycle - 0.29) / 0.14)
+        const takBurst = fault && !isLeft && cycle >= 0.25 && cycle <= 0.48
+          ? Math.max(0, 1 - Math.abs(cycle - 0.31) / 0.17)
           : 0;
 
         if (fault && state.playing && cycle >= 0.28 && cycle < 0.40) {
-          triggerLoopTakAudio('pot', loopIdx, isLeft ? 0.30 : 1.0, isLeft);
+          triggerLoopTakAudio('pot', loopIdx, isLeft ? 0.42 : 1.0, 'kllup');
         }
 
         let swayActive = false;
@@ -1203,6 +1273,34 @@
           potX + (isLeft ? -potW - 8 : potW + 8),
           potY + 4
         );
+        ctx.restore();
+      }
+
+      function drawKllupBurst(ctx, rrX, rrY, takBurst, colErr, colWarn) {
+        if (takBurst <= 0.08) return;
+        ctx.save();
+        ctx.strokeStyle = colErr;
+        ctx.globalAlpha = takBurst * 0.9;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(rrX, rrY, 17 + (1 - takBurst) * 34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (takBurst < 0.86) {
+          const b2 = Math.min(1, takBurst / 0.86);
+          ctx.strokeStyle = colWarn;
+          ctx.globalAlpha = b2 * 0.85;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(rrX, rrY, 12 + (1 - b2) * 28, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = Math.min(1, takBurst * 1.2);
+        ctx.fillStyle = colWarn;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('KLLUP-KLLUP!', rrX + 14, rrY - 12);
         ctx.restore();
       }
 
@@ -1506,18 +1604,7 @@
             ctx.restore();
           }
 
-          if (takBurst > 0.08) {
-            ctx.strokeStyle = colErr;
-            ctx.globalAlpha = takBurst;
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.arc(rrX, rrY, 18 + (1 - takBurst) * 34, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = colErr;
-            ctx.font = 'bold 16px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('TAK!', rrX + 20, rrY - 14);
-          }
+          drawKllupBurst(ctx, rrX, rrY, takBurst, colErr, colWarn);
         }
 
         ctx.restore();
@@ -1697,18 +1784,7 @@
           ctx.arc(rrX, rrY, 13, 0, Math.PI * 2);
           ctx.stroke();
 
-          if (takBurst > 0.08) {
-            ctx.strokeStyle = colErr;
-            ctx.globalAlpha = takBurst;
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.arc(rrX, rrY, 17 + (1 - takBurst) * 32, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = colErr;
-            ctx.font = 'bold 16px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('TAK!', rrX + 18, rrY - 10);
-          }
+          drawKllupBurst(ctx, rrX, rrY, takBurst, colErr, colWarn);
         }
 
         ctx.restore();
@@ -1791,13 +1867,13 @@
         $('read-toe').textContent = Math.abs(rrToeRad) > 0.04 ? (state.scenario === 'pothole_left' ? '±2.4° (Traversa)' : '+4.5° (Lojë!)') : '±3.8° (E liruar)';
         $('read-toe').className = 'text-sm font-mono font-bold tabular-nums mt-0.5 text-[var(--error)]';
         if (state.scenario === 'pothole_left') {
-          $('read-tak').textContent = 'E lehtë / e mbytur';
+          $('read-tak').textContent = 'kllup-kllup (Më e lehtë)';
           $('read-tak').className = 'text-sm font-bold mt-0.5 text-[var(--warning)]';
           $('read-rear').textContent = 'Lëkundet lehtë ↔';
           $('read-yaw').textContent = 'Traversë / Rrota RR';
         } else if (state.scenario === 'pothole_right') {
-          $('read-tak').textContent = takBurst > 0.25 ? 'TAK! (Tani!)' : 'TAK! (1 herë)';
-          $('read-tak').className = 'text-sm font-bold mt-0.5 text-[var(--error)]';
+          $('read-tak').textContent = takBurst > 0.25 ? 'KLLUP-KLLUP! (Tani!)' : 'KLLUP-KLLUP (E mbyllur)';
+          $('read-tak').className = 'text-sm font-bold mt-0.5 text-[var(--warning)]';
           $('read-rear').textContent = 'Lëkundet fort ↔';
           $('read-yaw').textContent = 'Goditje Anësore';
         } else {
@@ -1840,10 +1916,10 @@
 
         const audioBtn = $('btn-audio');
         if (state.audioEnabled) {
-          audioBtn.textContent = '🔊 Audio "TAK": ON';
+          audioBtn.textContent = '🔊 Audio (TAK / KLLUP): ON';
           audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition badge-pri';
         } else {
-          audioBtn.textContent = '🔇 Audio "TAK": OFF';
+          audioBtn.textContent = '🔇 Audio: OFF';
           audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:opacity-90 cursor-pointer transition';
         }
 
@@ -1972,7 +2048,10 @@
         state.audioEnabled = !state.audioEnabled;
         if (state.audioEnabled) {
           state.lastAudioLoopKey = '';
-          ensureAudioUnlocked(() => playTakSound(0.85, false));
+          ensureAudioUnlocked(() => {
+            if (state.scenario.startsWith('pothole')) playKllupKllupSound(0.95);
+            else playTakSound(0.85, false);
+          });
         }
         renderControls();
       });
