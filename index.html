@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Simulim Fotoreal — Mercedes-Benz E 220 d W213 (2016 • E Zezë • Avantgarde)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -165,6 +166,17 @@
             🌙
           </button>
         </div>
+      </div>
+
+      <!-- Registration Card Data (Leja e Qarkullimit) -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--card-border)] text-xs">
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(D.1)</strong> MERCEDES BENZ</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(D.2)</strong> EB9</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(D.3)</strong> E 220 D</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 font-mono"><strong>(E) VIN:</strong> WDDZF0EB9HA107771</span>
+        <button id="btn-copy-vin" type="button" class="text-xs font-semibold px-2 py-1 rounded-md border badge-pri hover:opacity-90 cursor-pointer transition">📋 Kopjo VIN</button>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(F.1 / F.2)</strong> 2320 kg</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(J)</strong> M1</span>
       </div>
     </header>
 
@@ -1963,6 +1975,41 @@
           ensureAudioUnlocked(() => playTakSound(0.85, false));
         }
         renderControls();
+      });
+
+      function showVinCopied() {
+        const btn = $('btn-copy-vin');
+        if (!btn) return;
+        btn.textContent = '✓ VIN u kopjua';
+        clearTimeout(state.vinCopyTimer);
+        state.vinCopyTimer = setTimeout(() => {
+          btn.textContent = '📋 Kopjo VIN';
+        }, 1600);
+      }
+
+      $('btn-copy-vin').addEventListener('click', () => {
+        const vin = 'WDDZF0EB9HA107771';
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = vin;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showVinCopied();
+          } catch (err) {
+            // Ignore clipboard errors cleanly
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(vin).then(showVinCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
       });
 
       function unlockAudioOnGesture(e) {
