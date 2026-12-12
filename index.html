@@ -133,7 +133,8 @@
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Simulim Fotoreal — Mercedes-Benz E 220 d W213 (2016 • E Zezë • Avantgarde)</h1>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-err">Zona e Kuqe: Mbrapa-Djathtas</span>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-ok">✓ 2 Amortizatorët e Pasmë: Të Ndërruar (OK)</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-ok">✓ 2 Amortizatorët (A2133201030): Të Ndërruar</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-warn">⚠ Suportet e Amortizatorëve: NUK Janë Ndërruar</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] mt-1">
             Tërheqje vetëm pas (RWD) • Amortizim i thjeshtë (Susta + Amortizatorë) • Goma 4 Stinët — Animim me trajektore reale Ackermann dhe pamje autentike W213 në urë.
@@ -518,13 +519,13 @@
         },
         {
           id: 4,
-          shortName: '4. Amortizatorë OK / Suporti',
-          title: 'Pika 4: Amortizatorët (Të Ndërruar ✓) / Verifiko Suportin A 213 326 48 00 & Sustën',
-          prob: 'Amortizatorët Përjashtuar ✓',
-          probTone: 'badge-ok',
-          why: 'Dy amortizatorët e pasmë janë të rinj (jeshil). Në foton reale drejt nga poshtë, susta e çelikut dhe amortizatori vertikal ndodhen direkt sipër/prapa krahut të madh Federlenker (pika 4). Suporti A 213 326 48 00 zakonisht shitet veçmas, por jep vetëm trokitje vertikale — jo lëkundje majtas-djathtas.',
-          test: 'Verifikoni kodet në faturën e Mercedes Servis dhe shikoni me dritë majën e poshtme të sustës brenda tabakasë së krahut (Federlenker).',
-          visual: 'Suport i ri = alumin i shndritshëm; i vjetër = i oksiduar. Kontrolloni sustën për thyerje në majë.'
+          shortName: '4. Suportet (JO të Ndërruar!)',
+          title: 'Pika 4: Amortizatorët (A2133201030 ✓) — Suportet e Sipërme NUK Janë Ndërruar!',
+          prob: '⚠ Suportet të Vjetra (Kontrollo)',
+          probTone: 'badge-warn',
+          why: 'Sipas faturës (03.04.2026, 135,176 km), janë ndërruar vetëm 2 amortizatorët e pasmë (A2133201030) pa suportet e sipërme (A 213 326 48 00). Një suport i vjetër i konsumuar mund të kontribuojë te zhurma e mbyllur "KLLUP-KLLUP" në gropa, por NUK e shkakton dot lëkundjen majtas–djathtas dhe as "TAK!" në nisje.',
+          test: 'Kontrolloni fizikisht suportin e sipërm (Stützlager) mbrapa-djathtas/majtas për lojë vertikale ose çarje gome, si dhe majën e poshtme të sustës brenda tabakasë së krahut (Federlenker).',
+          visual: 'Suporti i vjetër dallohet nga alumini i oksiduar/i errët ose goma e çarë sipër amortizatorit të ri. Kontrolloni edhe spirën e fundit të sustës.'
         }
       ];
 
@@ -548,8 +549,8 @@
       };
 
       const CHECKLIST = [
-        { id: 'c0', text: '2 Amortizatorët e pasmë: Të ndërruar te Mercedes Servis (pa rezultat — Përjashtuar)' },
-        { id: 'c1', text: 'Verifiko në faturë kodin A 213 326 48 00 (suporti i sipërm) & majën e sustës' },
+        { id: 'c0', text: '2 Amortizatorët e pasmë (A2133201030): Të ndërruar më 03.04.2026 (135,176 km) — pa rezultat' },
+        { id: 'c1', text: 'Kontrollo suportet e sipërme të amortizatorëve (A 213 326 48 00 — NUK janë ndërruar në faturë!) & majën e sustës' },
         { id: 'c2', text: 'Kontrollo me levë krahun e konvergjencës (Spurstange) — djathtas + majtas (ndërrim çift)' },
         { id: 'c3', text: 'Kontrollo nyjën e fusit (Traggelenk) me krik poshtë krahut Federlenker' },
         { id: 'c4', text: 'Testi D ↔ R me frenën shtypur në kanal/urë me 4 kolona për 4 gominat e traversës' },
@@ -1962,7 +1963,7 @@
       function renderSection2AndHotspots() {
         $('hotspot-tabs').innerHTML = FAULT_POINTS.map((p) => {
           const active = p.id === state.selectedPoint;
-          const activeCls = p.id === 4 ? 'badge-ok' : 'badge-err';
+          const activeCls = p.id === 4 ? 'badge-warn' : 'badge-err';
           return `<button data-pt="${p.id}" type="button" class="pt-tab text-xs font-bold px-2.5 py-2 rounded-lg border cursor-pointer transition truncate ${active ? activeCls : 'bg-[var(--content)] border-[var(--card-border)] hover:opacity-90'}">
             ${p.shortName}
           </button>`;
