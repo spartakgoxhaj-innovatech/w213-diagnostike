@@ -123,7 +123,7 @@
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <!-- ASSET_VERSION: v5 (100% real W213 underside photo embedded) -->
-  <div class="max-w-7xl mx-auto p-3 sm:p-4 space-y-4">
+  <div class="w-full max-w-none mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 space-y-4">
 
     <!-- HEADER -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
@@ -219,7 +219,7 @@
 
         <!-- VIEW 1: PHOTOREALISTIC CANVAS (90 deg Top-Down for Turns, Perspective Rear-Chase for Potholes) -->
         <div id="wrap-chase" class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
-          <canvas id="chase-canvas" class="w-full h-96 sm:h-[450px] block"></canvas>
+          <canvas id="chase-canvas" class="w-full h-96 sm:h-[460px] lg:h-[520px] block"></canvas>
         </div>
 
         <!-- VIEW 2: USER'S ACTUAL PHOTO WITH INTERACTIVE X-RAY OVERLAY -->
@@ -260,7 +260,7 @@
         <!-- VIEW 3: REAL 100% MERCEDES-BENZ W213 RWD UNDERSIDE PHOTOGRAPH WITH EXACT COORDINATES -->
         <div id="wrap-lift" class="hidden bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-2 flex flex-col items-center gap-2">
           <div class="relative inline-block max-w-full">
-            <img id="img-lift-photo" alt="Foto reale poshtë boshtit të pasmë djathtas të Mercedes-Benz W213 RWD" class="block max-h-[540px] w-auto h-auto rounded-lg" />
+            <img id="img-lift-photo" alt="Foto reale poshtë boshtit të pasmë djathtas të Mercedes-Benz W213 RWD" class="block max-h-[540px] lg:max-h-[600px] w-auto h-auto rounded-lg" />
             <svg viewBox="0 0 701 938" class="absolute inset-0 w-full h-full select-none" preserveAspectRatio="none">
               <g id="lift-fault-overlays">
                 <!-- Point 1: Curved silver aluminum multi-link arm + vertical mounting nut -->
@@ -795,7 +795,7 @@
         const loopIdx = Math.floor(state.t / 4.4);
 
         // Top-down car dimensions (640x960 ratio -> 2:3)
-        const carH = Math.min(h * 0.45, 205);
+        const carH = Math.min(h * 0.45, 235);
         const carW = carH * (640 / 960);
 
         // Turning geometry (true circular Ackermann arc)
@@ -1406,7 +1406,7 @@
         const fault = state.faultMode;
         const isLeft = state.scenario === 'pothole_left';
 
-        const carW = Math.min(w * 0.56, 390);
+        const carW = Math.min(w * 0.56, 440);
         const carH = carW * (660 / 880);
         const baseCx = cxMid;
         const baseCy = h * 0.55;
@@ -1525,7 +1525,7 @@
       // 90° TRUE TOP-DOWN POTHOLE SWAY VIEW (FRONT PINNED ON CENTERLINE, REAR WAGGLES LEFT <-> RIGHT)
       function renderTopDownPothole(ctx, w, h, isDark, colErr, colWarn, colOk) {
         const cxMid = w * 0.5;
-        const roadHalf = Math.min(w * 0.36, 210);
+        const roadHalf = Math.min(w * 0.36, 260);
 
         // Outer wet road shoulders
         ctx.fillStyle = isDark ? '#14181f' : '#3d4654';
@@ -1591,7 +1591,7 @@
         const isLeft = state.scenario === 'pothole_left';
 
         // Overhead W213 sizing (640x960 ratio -> 2:3) with front axle pinned strictly on cxMid
-        const carH = Math.min(h * 0.56, 248);
+        const carH = Math.min(h * 0.56, 275);
         const carW = carH * (640 / 960);
         const frontAxleY = h * 0.28;
         const rearAxleOffset = 0.56 * carH;
