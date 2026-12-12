@@ -120,67 +120,94 @@
     .hotspot-g:hover circle.hotspot-core {
       filter: brightness(1.15);
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    button, a, .hotspot-g {
+      touch-action: manipulation;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .mobile-safe-pb {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-safe-pb {
+        padding-bottom: 1rem;
+      }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <!-- ASSET_VERSION: v5 (100% real W213 underside photo embedded) -->
-  <div class="w-full max-w-none mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 space-y-4">
+  <div class="w-full max-w-none mx-auto px-2.5 sm:px-5 lg:px-6 pt-2.5 sm:pt-4 mobile-safe-pb space-y-3 sm:space-y-4">
 
     <!-- HEADER -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 sm:gap-3">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight">Simulim Fotoreal — Mercedes-Benz E 220 d W213 (2016 • E Zezë • Avantgarde)</h1>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="text-sm sm:text-lg font-bold tracking-tight">Simulim Fotoreal — Mercedes-Benz E 220 d W213 (2016 • E Zezë • Avantgarde)</h1>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-err">Zona e Kuqe: Mbrapa-Djathtas</span>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-ok">✓ 2 Amortizatorët (A2133201030): Të Ndërruar</span>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border badge-warn">⚠ Suportet e Amortizatorëve: NUK Janë Ndërruar</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          <p class="hidden sm:block text-xs text-[var(--muted-foreground)] mt-1">
             Tërheqje vetëm pas (RWD) • Amortizim i thjeshtë (Susta + Amortizatorë) • Goma 4 Stinët — Animim me trajektore reale Ackermann dhe pamje autentike W213 në urë.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5">
-            <button id="btn-fault" type="button" class="text-xs font-bold px-3 py-1.5 rounded-md cursor-pointer transition">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="w-full sm:w-auto grid grid-cols-2 sm:flex items-center rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5">
+            <button id="btn-fault" type="button" class="text-xs font-bold px-3 py-1.5 min-h-[38px] rounded-md cursor-pointer transition">
               Me Difekt (Të Kuqe)
             </button>
-            <button id="btn-normal" type="button" class="text-xs font-bold px-3 py-1.5 rounded-md cursor-pointer transition">
+            <button id="btn-normal" type="button" class="text-xs font-bold px-3 py-1.5 min-h-[38px] rounded-md cursor-pointer transition">
               Pas Riparimit (Normale)
             </button>
           </div>
 
-          <button id="btn-play" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
+          <button id="btn-play" type="button" class="text-xs font-semibold px-3 py-1.5 min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
             Ndalo
           </button>
-          <button id="btn-slow" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
+          <button id="btn-slow" type="button" class="text-xs font-semibold px-3 py-1.5 min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
             Ngadalë 0.5x: OFF
           </button>
-          <button id="btn-test-audio" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
+          <button id="btn-test-audio" type="button" class="text-xs font-semibold px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
             ▶ Provo Zërin
           </button>
           <button id="btn-audio" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition">
             🔊 Audio &quot;TAK&quot;: ON
           </button>
-          <a href="./fleta-diagnostike.html" class="text-xs font-bold px-3 py-1.5 rounded-lg border badge-pri hover:opacity-90 cursor-pointer transition inline-flex items-center gap-1">
+          <a href="./fleta-diagnostike.html" class="text-xs font-bold px-3 py-1.5 min-h-[38px] rounded-lg border badge-pri hover:opacity-90 cursor-pointer transition inline-flex items-center gap-1">
             📄 Fleta Diagnostike (PDF)
           </a>
-          <button id="btn-theme" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition" title="Ndrysho temën">
+          <button id="btn-theme" type="button" class="text-xs font-semibold px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 cursor-pointer transition" title="Ndrysho temën">
             🌙
           </button>
         </div>
       </div>
 
       <!-- Registration Card Data (Leja e Qarkullimit) -->
-      <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--card-border)] text-xs">
-        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(D.1)</strong> MERCEDES BENZ</span>
-        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(D.2)</strong> EB9</span>
-        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(D.3)</strong> E 220 D</span>
-        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 font-mono"><strong>(E) VIN:</strong> WDDZF0EB9HA107771</span>
-        <button id="btn-copy-vin" type="button" class="text-xs font-semibold px-2 py-1 rounded-md border badge-pri hover:opacity-90 cursor-pointer transition">📋 Kopjo VIN</button>
-        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(F.1 / F.2)</strong> 2320 kg</span>
-        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1"><strong>(J)</strong> M1</span>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap sm:flex-wrap pt-2 border-t border-[var(--card-border)] text-xs">
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 font-mono shrink-0"><strong>(E) VIN:</strong> WDDZF0EB9HA107771</span>
+        <button id="btn-copy-vin" type="button" class="text-xs font-semibold px-2.5 py-1 min-h-[34px] rounded-md border badge-pri hover:opacity-90 cursor-pointer transition shrink-0">📋 Kopjo VIN</button>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 shrink-0"><strong>(D.1)</strong> MERCEDES BENZ</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 shrink-0"><strong>(D.2)</strong> EB9</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 shrink-0"><strong>(D.3)</strong> E 220 D</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 shrink-0"><strong>(F.1 / F.2)</strong> 2320 kg</span>
+        <span class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2 py-1 shrink-0"><strong>(J)</strong> M1</span>
       </div>
     </header>
 
@@ -188,54 +215,54 @@
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- SECTION 1 (LEFT 7 COLS): 3 PHOTOREALISTIC VIEWS -->
-      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <section id="sec-sim" class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3 scroll-mt-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-bold">1. Pamjet Fotoreale (Kthesa 90° nga Lart, Rrugë, Fotoja Juaj &amp; Urë W213)</h2>
           <span id="yaw-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-lg border badge-warn">↔ Lëkundje e Fortë</span>
         </div>
 
         <!-- 3 Photorealistic View Mode Tabs -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 bg-[var(--content)] border border-[var(--border)] rounded-xl p-1">
-          <button data-vmode="chase" type="button" class="vmode-btn text-xs font-bold py-2 px-2.5 rounded-lg cursor-pointer transition">
-            1. Simulimi në Asfalt (Lëvizja)
+        <div class="grid grid-cols-3 gap-1 bg-[var(--content)] border border-[var(--border)] rounded-xl p-1">
+          <button data-vmode="chase" type="button" class="vmode-btn text-xs font-bold py-2 px-1.5 sm:px-2.5 min-h-[42px] rounded-lg cursor-pointer transition">
+            1. Lëvizja<span class="hidden sm:inline"> në Asfalt</span>
           </button>
-          <button data-vmode="photo" type="button" class="vmode-btn text-xs font-bold py-2 px-2.5 rounded-lg cursor-pointer transition">
-            2. Fotoja e Makinës Tuaj (X-Ray)
+          <button data-vmode="photo" type="button" class="vmode-btn text-xs font-bold py-2 px-1.5 sm:px-2.5 min-h-[42px] rounded-lg cursor-pointer transition">
+            2. X-Ray<span class="hidden sm:inline"> (Fotoja Juaj)</span>
           </button>
-          <button data-vmode="lift" type="button" class="vmode-btn text-xs font-bold py-2 px-2.5 rounded-lg cursor-pointer transition">
-            3. Foto Reale Poshtë në Urë (W213)
+          <button data-vmode="lift" type="button" class="vmode-btn text-xs font-bold py-2 px-1.5 sm:px-2.5 min-h-[42px] rounded-lg cursor-pointer transition">
+            3. Urë W213<span class="hidden sm:inline"> (Foto Reale)</span>
           </button>
         </div>
 
         <!-- 4 Driving Scenarios -->
-        <div id="scenario-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button data-scen="forward_right" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 rounded-lg border text-left cursor-pointer transition">
+        <div id="scenario-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+          <button data-scen="forward_right" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 min-h-[40px] rounded-lg border text-left cursor-pointer transition">
             1. Para + Djathtas
           </button>
-          <button data-scen="reverse_left" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 rounded-lg border text-left cursor-pointer transition">
+          <button data-scen="reverse_left" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 min-h-[40px] rounded-lg border text-left cursor-pointer transition">
             2. Mbrapa + Majtas
           </button>
-          <button data-scen="pothole_right" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 rounded-lg border text-left cursor-pointer transition">
+          <button data-scen="pothole_right" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 min-h-[40px] rounded-lg border text-left cursor-pointer transition">
             3. Gropë Djathtas (E Fortë)
           </button>
-          <button data-scen="pothole_left" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 rounded-lg border text-left cursor-pointer transition">
+          <button data-scen="pothole_left" type="button" class="scen-btn text-xs font-bold py-2 px-2.5 min-h-[40px] rounded-lg border text-left cursor-pointer transition">
             4. Gropë Majtas (Më e Lehtë)
           </button>
         </div>
 
         <!-- Camera angle switcher for Pothole scenarios -->
         <div id="pothole-cam-bar" class="grid grid-cols-2 gap-1.5 bg-[var(--content)] border border-[var(--border)] rounded-xl p-1">
-          <button data-pcam="chase" type="button" class="pcam-btn text-xs font-bold py-1.5 px-2.5 rounded-lg cursor-pointer transition">
+          <button data-pcam="chase" type="button" class="pcam-btn text-xs font-bold py-1.5 px-2.5 min-h-[40px] rounded-lg cursor-pointer transition">
             Kamera: Nga Pas (Rrugë)
           </button>
-          <button data-pcam="topdown" type="button" class="pcam-btn text-xs font-bold py-1.5 px-2.5 rounded-lg cursor-pointer transition">
+          <button data-pcam="topdown" type="button" class="pcam-btn text-xs font-bold py-1.5 px-2.5 min-h-[40px] rounded-lg cursor-pointer transition">
             Kamera: 90° nga Lart (Lëkundja Majtas–Djathtas)
           </button>
         </div>
 
         <!-- VIEW 1: PHOTOREALISTIC CANVAS (90 deg Top-Down for Turns, Perspective Rear-Chase for Potholes) -->
         <div id="wrap-chase" class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
-          <canvas id="chase-canvas" class="w-full h-96 sm:h-[460px] lg:h-[520px] block"></canvas>
+          <canvas id="chase-canvas" class="w-full h-[310px] sm:h-[460px] lg:h-[520px] block"></canvas>
         </div>
 
         <!-- VIEW 2: USER'S ACTUAL PHOTO WITH INTERACTIVE X-RAY OVERLAY -->
@@ -351,7 +378,7 @@
       </section>
 
       <!-- SECTION 2 (RIGHT 5 COLS): KEPT INTACT — MECHANICAL ZOOM SVG + TECHNICIAN GUIDE -->
-      <section class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <section id="sec-tech" class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 scroll-mt-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">2. Ku Duhet të Shohë Tekniku — Pikat e Kuqe (Mbrapa-Djathtas)</h2>
@@ -453,8 +480,8 @@
     </main>
 
     <!-- BOTTOM PANEL: CHECKLIST + 2-POST LIFT TRAP -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <section id="sec-list" class="grid grid-cols-1 lg:grid-cols-12 gap-4 scroll-mt-3">
+      <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">3. Lista e Kontrollit për Teknikun (Kontrollo të Dyja Anët: Djathtas + Majtas)</h2>
@@ -465,19 +492,28 @@
         <div id="chk-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5">
         <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full border badge-warn">Rregulli i Manualit Mercedes W213</span>
         <h3 class="text-sm font-bold">Traversa &amp; Shtrëngimi në Peshë Normale</h3>
         <p class="text-xs leading-relaxed text-[var(--muted-foreground)]">
           Gominat e <strong>traversës së pasme (`Topflager`)</strong> lidhin të dyja rrotat (prandaj ndjeni lëkundje më të lehtë edhe në gropë majtas). Kontrolloni të 5 krahët (djathtas + majtas) me rrotën të mbështetur, dhe kur të ndërrohet ndonjë gominë/krah, <strong>shtrëngimi përfundimtar i bulonave duhet bërë me makinën të ulur mbi rrota</strong>.
         </p>
         <div class="bg-[var(--content)] border-l-4 border-[var(--error)] rounded-r-lg p-2.5 text-xs leading-relaxed">
-          <strong>Testi vendimtar:</strong> Mbi kanal ose urë me 4 kolona, frena shtypur + ndërrim <strong>D ↔ R</strong>, pastaj <strong>konvergjencë 3D</strong> (dhe verifikoni <code class="font-mono">A 213 326 48 00</code> në faturë).
+          <strong>Testi vendimtar:</strong> Mbi kanal ose urë me 4 kolona, frena shtypur + ndërrim <strong>D ↔ R</strong>, pastaj <strong>konvergjencë 3D</strong> (suportet <code class="font-mono">A 213 326 48 00</code> NUK janë ndërruar në faturë).
         </div>
       </div>
     </section>
 
   </div>
+
+  <!-- STICKY MOBILE THUMB NAVIGATION BAR -->
+  <nav id="mobile-nav" aria-label="Navigimi në celular" class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[var(--card)] border-t border-[var(--border)] px-1.5 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))] grid grid-cols-5 gap-1">
+    <button type="button" data-mnav="sim" class="mnav-btn text-xs font-bold py-2 px-1 rounded-lg text-center cursor-pointer transition">🚗 Lëvizja</button>
+    <button type="button" data-mnav="lift" class="mnav-btn text-xs font-bold py-2 px-1 rounded-lg text-center cursor-pointer transition">🔧 Urë</button>
+    <button type="button" data-mnav="tech" class="mnav-btn text-xs font-bold py-2 px-1 rounded-lg text-center cursor-pointer transition">🔴 Pikat</button>
+    <button type="button" data-mnav="list" class="mnav-btn text-xs font-bold py-2 px-1 rounded-lg text-center cursor-pointer transition">✅ Lista</button>
+    <a href="./fleta-diagnostike.html" class="text-xs font-bold py-2 px-1 rounded-lg text-center cursor-pointer transition badge-pri flex items-center justify-center">📄 PDF</a>
+  </nav>
 
   <script>
     (function () {
@@ -896,7 +932,7 @@
 
         ctx.fillStyle = isDark ? 'rgba(235, 240, 248, 0.6)' : 'rgba(255, 255, 255, 0.8)';
         ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('Pamje 90° nga Lart — Asfalt i Lëmuar & i Lagur', 16, 26);
+        ctx.fillText(w < 460 ? 'Pamje 90° — Asfalt i Lagur' : 'Pamje 90° nga Lart — Asfalt i Lëmuar & i Lagur', 14, 24);
 
         const fault = state.faultMode;
         const isFwd = state.scenario === 'forward_right';
@@ -1711,7 +1747,11 @@
         ctx.fillStyle = isDark ? 'rgba(235, 240, 248, 0.68)' : 'rgba(255, 255, 255, 0.86)';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Pamje 90° nga Lart — Pjesa e Parme Drejt, Pasmja Lëkundet Majtas–Djathtas', 14, 24);
+        ctx.fillText(
+          w < 460 ? 'Pamje 90° — Pasmja Lëkundet ↔' : 'Pamje 90° nga Lart — Pjesa e Parme Drejt, Pasmja Lëkundet Majtas–Djathtas',
+          14,
+          24
+        );
 
         const fault = state.faultMode;
         const isLeft = state.scenario === 'pothole_left';
@@ -1917,39 +1957,46 @@
 
         document.querySelectorAll('.pcam-btn').forEach((btn) => {
           const active = btn.dataset.pcam === state.potholeCam;
-          btn.className = 'pcam-btn text-xs font-bold py-1.5 px-2.5 rounded-lg cursor-pointer transition ' +
+          btn.className = 'pcam-btn text-xs font-bold py-1.5 px-2.5 min-h-[40px] rounded-lg cursor-pointer transition ' +
             (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
         });
 
         document.querySelectorAll('.vmode-btn').forEach((btn) => {
           const active = btn.dataset.vmode === state.viewMode;
-          btn.className = 'vmode-btn text-xs font-bold py-2 px-2.5 rounded-lg cursor-pointer transition ' +
+          btn.className = 'vmode-btn text-xs font-bold py-2 px-1.5 sm:px-2.5 min-h-[42px] rounded-lg cursor-pointer transition ' +
             (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
         });
 
-        $('btn-fault').className = 'text-xs font-bold px-3 py-1.5 rounded-md cursor-pointer transition ' +
+        $('btn-fault').className = 'text-xs font-bold px-3 py-1.5 min-h-[38px] rounded-md cursor-pointer transition ' +
           (state.faultMode ? 'bg-[var(--error)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]');
-        $('btn-normal').className = 'text-xs font-bold px-3 py-1.5 rounded-md cursor-pointer transition ' +
+        $('btn-normal').className = 'text-xs font-bold px-3 py-1.5 min-h-[38px] rounded-md cursor-pointer transition ' +
           (!state.faultMode ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]');
 
         $('btn-play').textContent = state.playing ? 'Ndalo' : 'Luaj';
         $('btn-slow').textContent = `Ngadalë 0.5x: ${state.slowMo ? 'ON' : 'OFF'}`;
-        $('btn-slow').className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition ' +
+        $('btn-slow').className = 'text-xs font-semibold px-3 py-1.5 min-h-[38px] rounded-lg border cursor-pointer transition ' +
           (state.slowMo ? 'badge-pri' : 'border-[var(--border)] bg-[var(--content)]');
 
         const audioBtn = $('btn-audio');
         if (state.audioEnabled) {
           audioBtn.textContent = '🔊 Audio (TAK / KLLUP): ON';
-          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition badge-pri';
+          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 min-h-[38px] rounded-lg border cursor-pointer transition badge-pri';
         } else {
           audioBtn.textContent = '🔇 Audio: OFF';
-          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:opacity-90 cursor-pointer transition';
+          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:opacity-90 cursor-pointer transition';
         }
 
         document.querySelectorAll('.scen-btn').forEach((btn) => {
           const active = btn.dataset.scen === state.scenario;
-          btn.className = 'scen-btn text-xs font-bold py-2 px-2.5 rounded-lg border text-left cursor-pointer transition ' +
+          btn.className = 'scen-btn text-xs font-bold py-2 px-2.5 min-h-[40px] rounded-lg border text-left cursor-pointer transition ' +
             (active ? 'badge-pri' : 'bg-[var(--content)] border-[var(--card-border)]');
+        });
+
+        document.querySelectorAll('.mnav-btn').forEach((btn) => {
+          const target = btn.dataset.mnav;
+          const active = (target === 'sim' && state.viewMode === 'chase') || (target === 'lift' && state.viewMode === 'lift');
+          btn.className = 'mnav-btn text-xs font-bold py-2 px-1 rounded-lg text-center cursor-pointer transition ' +
+            (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]');
         });
 
         $('yaw-pill').textContent = SCENARIO_INFO[state.scenario].yawText;
@@ -2157,6 +2204,9 @@
         g.addEventListener('click', () => {
           state.selectedPoint = Number(g.dataset.point);
           renderSection2AndHotspots();
+          if (g.closest('#wrap-photo, #wrap-lift') && window.innerWidth < 1024) {
+            $('tech-detail-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         });
       });
 
@@ -2171,6 +2221,28 @@
         state.viewMode = 'lift';
         renderControls();
         renderSection2AndHotspots();
+        if (window.innerWidth < 1024) {
+          $('sec-sim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      document.querySelectorAll('.mnav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.mnav;
+          if (t === 'sim') {
+            state.viewMode = 'chase';
+            renderControls();
+            $('sec-sim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (t === 'lift') {
+            state.viewMode = 'lift';
+            renderControls();
+            $('sec-sim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (t === 'tech') {
+            $('sec-tech').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (t === 'list') {
+            $('sec-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
       });
 
       $('chk-grid').addEventListener('change', (e) => {
