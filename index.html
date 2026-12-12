@@ -590,7 +590,11 @@
       }
 
       function playTakSound(volume = 1.0, muffled = false) {
-        if (!state.audioEnabled || !state.audioCtx || state.audioCtx.state !== 'running') return;
+        if (!state.audioEnabled) return;
+        if (!state.audioCtx || state.audioCtx.state !== 'running') {
+          ensureAudioUnlocked();
+          return;
+        }
         try {
           const ctx = state.audioCtx;
           const now = ctx.currentTime;
@@ -1823,15 +1827,12 @@
           (state.slowMo ? 'badge-pri' : 'border-[var(--border)] bg-[var(--content)]');
 
         const audioBtn = $('btn-audio');
-        if (!state.audioEnabled) {
-          audioBtn.textContent = '🔇 Audio "TAK": OFF';
-          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:opacity-90 cursor-pointer transition';
-        } else if (!state.audioUnlocked) {
-          audioBtn.textContent = '🔇 Kliko për Audio "TAK"';
-          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition badge-warn';
-        } else {
+        if (state.audioEnabled) {
           audioBtn.textContent = '🔊 Audio "TAK": ON';
           audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition badge-pri';
+        } else {
+          audioBtn.textContent = '🔇 Audio "TAK": OFF';
+          audioBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:opacity-90 cursor-pointer transition';
         }
 
         document.querySelectorAll('.scen-btn').forEach((btn) => {
@@ -1956,15 +1957,10 @@
       });
 
       $('btn-audio').addEventListener('click', () => {
-        if (!state.audioEnabled) {
-          state.audioEnabled = true;
+        state.audioEnabled = !state.audioEnabled;
+        if (state.audioEnabled) {
           state.lastAudioLoopKey = '';
           ensureAudioUnlocked(() => playTakSound(0.85, false));
-        } else if (!state.audioUnlocked) {
-          state.audioEnabled = true;
-          ensureAudioUnlocked(() => playTakSound(0.85, false));
-        } else {
-          state.audioEnabled = false;
         }
         renderControls();
       });
@@ -1976,6 +1972,8 @@
         }
       }
       document.addEventListener('pointerdown', unlockAudioOnGesture);
+      document.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+      document.addEventListener('click', unlockAudioOnGesture);
       document.addEventListener('keydown', unlockAudioOnGesture);
 
       document.querySelectorAll('.scen-btn').forEach((btn) => {
@@ -2050,6 +2048,7 @@
       };
       topdownImg.src = DATA_TOPDOWN;
 
+      if (state.audioEnabled) ensureAudioUnlocked();
       renderControls();
       renderSection2AndHotspots();
       renderChecklist();
